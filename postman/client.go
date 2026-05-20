@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -199,8 +200,33 @@ func (c *Client) Me(ctx context.Context) (json.RawMessage, error) {
 	return c.do(ctx, http.MethodGet, "/me", nil, nil)
 }
 
-func (c *Client) ListWorkspaces(ctx context.Context, include string) (json.RawMessage, error) {
-	raw, err := c.do(ctx, http.MethodGet, "/workspaces", nil, nil)
+func workspaceQuery(workspaceID string) url.Values {
+	if workspaceID == "" {
+		return nil
+	}
+	return url.Values{"workspace": []string{workspaceID}}
+}
+
+// pageQuery appends Postman's cursor pagination params (cursor, limit) to q.
+// Both are optional — Postman API ignores them on endpoints that don't paginate.
+func pageQuery(q url.Values, cursor string, limit int) url.Values {
+	if cursor == "" && limit <= 0 {
+		return q
+	}
+	if q == nil {
+		q = url.Values{}
+	}
+	if cursor != "" {
+		q.Set("cursor", cursor)
+	}
+	if limit > 0 {
+		q.Set("limit", strconv.Itoa(limit))
+	}
+	return q
+}
+
+func (c *Client) ListWorkspaces(ctx context.Context, include, cursor string, limit int) (json.RawMessage, error) {
+	raw, err := c.do(ctx, http.MethodGet, "/workspaces", pageQuery(nil, cursor, limit), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -243,12 +269,9 @@ func (c *Client) DeleteWorkspace(ctx context.Context, id string) (json.RawMessag
 	return c.do(ctx, http.MethodDelete, "/workspaces/"+url.PathEscape(id), nil, nil, "/workspaces")
 }
 
-func (c *Client) ListCollections(ctx context.Context, workspaceID, include string) (json.RawMessage, error) {
-	var q url.Values
-	if workspaceID != "" {
-		q = url.Values{"workspace": []string{workspaceID}}
-	}
-	raw, err := c.do(ctx, http.MethodGet, "/collections", q, nil)
+func (c *Client) ListCollections(ctx context.Context, workspaceID, include, cursor string, limit int) (json.RawMessage, error) {
+	q := workspaceQuery(workspaceID)
+	raw, err := c.do(ctx, http.MethodGet, "/collections", pageQuery(q, cursor, limit), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -302,7 +325,13 @@ func trimList(raw json.RawMessage, key string, keep []string, include string) js
 	if err != nil {
 		return raw
 	}
-	out.WriteString("]}")
+	out.WriteByte(']')
+	// Preserve pagination metadata (e.g. nextCursor) when the API returns it.
+	if meta, _, _, mErr := jsonparser.Get(raw, "meta"); mErr == nil {
+		out.WriteString(`,"meta":`)
+		out.Write(meta)
+	}
+	out.WriteByte('}')
 	return out.Bytes()
 }
 
@@ -465,12 +494,9 @@ func (c *Client) ForkCollection(ctx context.Context, uid, workspaceID, label str
 	return c.do(ctx, http.MethodPost, "/collections/fork/"+url.PathEscape(uid), q, body, "/collections")
 }
 
-func (c *Client) ListEnvironments(ctx context.Context, workspaceID, include string) (json.RawMessage, error) {
-	var q url.Values
-	if workspaceID != "" {
-		q = url.Values{"workspace": []string{workspaceID}}
-	}
-	raw, err := c.do(ctx, http.MethodGet, "/environments", q, nil)
+func (c *Client) ListEnvironments(ctx context.Context, workspaceID, include, cursor string, limit int) (json.RawMessage, error) {
+	q := workspaceQuery(workspaceID)
+	raw, err := c.do(ctx, http.MethodGet, "/environments", pageQuery(q, cursor, limit), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -497,12 +523,9 @@ func (c *Client) DeleteEnvironment(ctx context.Context, uid string) (json.RawMes
 	return c.do(ctx, http.MethodDelete, "/environments/"+url.PathEscape(uid), nil, nil, "/environments")
 }
 
-func (c *Client) ListMonitors(ctx context.Context, workspaceID, include string) (json.RawMessage, error) {
-	var q url.Values
-	if workspaceID != "" {
-		q = url.Values{"workspace": []string{workspaceID}}
-	}
-	raw, err := c.do(ctx, http.MethodGet, "/monitors", q, nil)
+func (c *Client) ListMonitors(ctx context.Context, workspaceID, include, cursor string, limit int) (json.RawMessage, error) {
+	q := workspaceQuery(workspaceID)
+	raw, err := c.do(ctx, http.MethodGet, "/monitors", pageQuery(q, cursor, limit), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -513,12 +536,9 @@ func (c *Client) RunMonitor(ctx context.Context, uid string) (json.RawMessage, e
 	return c.do(ctx, http.MethodPost, "/monitors/"+url.PathEscape(uid)+"/run", nil, nil, "/monitors")
 }
 
-func (c *Client) ListMocks(ctx context.Context, workspaceID, include string) (json.RawMessage, error) {
-	var q url.Values
-	if workspaceID != "" {
-		q = url.Values{"workspace": []string{workspaceID}}
-	}
-	raw, err := c.do(ctx, http.MethodGet, "/mocks", q, nil)
+func (c *Client) ListMocks(ctx context.Context, workspaceID, include, cursor string, limit int) (json.RawMessage, error) {
+	q := workspaceQuery(workspaceID)
+	raw, err := c.do(ctx, http.MethodGet, "/mocks", pageQuery(q, cursor, limit), nil)
 	if err != nil {
 		return nil, err
 	}

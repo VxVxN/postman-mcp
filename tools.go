@@ -25,9 +25,15 @@ func registerTools(s *server.MCPServer, c *postman.Client) {
 		mcp.NewTool("postman_list_workspaces",
 			mcp.WithDescription("List workspaces."),
 			mcp.WithString("include", mcp.Description("summary (id,name,type,visibility) | full. Default: summary.")),
+			mcp.WithString("cursor", mcp.Description("Pagination cursor from a previous response's meta.nextCursor.")),
+			mcp.WithNumber("limit", mcp.Description("Max items per page (Postman API default if omitted).")),
 		),
 		wrap(func(ctx context.Context, req mcp.CallToolRequest) (json.RawMessage, error) {
-			return c.ListWorkspaces(ctx, req.GetString("include", "summary"))
+			return c.ListWorkspaces(ctx,
+				req.GetString("include", "summary"),
+				req.GetString("cursor", ""),
+				req.GetInt("limit", 0),
+			)
 		}),
 	)
 
@@ -97,9 +103,16 @@ func registerTools(s *server.MCPServer, c *postman.Client) {
 			mcp.WithDescription("List collections."),
 			mcp.WithString("workspace", mcp.Description("Filter by workspace id.")),
 			mcp.WithString("include", mcp.Description("summary (uid,name,owner,updatedAt,isPublic) | full. Default: summary.")),
+			mcp.WithString("cursor", mcp.Description("Pagination cursor from a previous response's meta.nextCursor.")),
+			mcp.WithNumber("limit", mcp.Description("Max items per page (Postman API default if omitted).")),
 		),
 		wrap(func(ctx context.Context, req mcp.CallToolRequest) (json.RawMessage, error) {
-			return c.ListCollections(ctx, req.GetString("workspace", ""), req.GetString("include", "summary"))
+			return c.ListCollections(ctx,
+				req.GetString("workspace", ""),
+				req.GetString("include", "summary"),
+				req.GetString("cursor", ""),
+				req.GetInt("limit", 0),
+			)
 		}),
 	)
 
@@ -195,9 +208,16 @@ func registerTools(s *server.MCPServer, c *postman.Client) {
 			mcp.WithDescription("List environments."),
 			mcp.WithString("workspace", mcp.Description("Filter by workspace id.")),
 			mcp.WithString("include", mcp.Description("summary (uid,name,owner,updatedAt) | full. Default: summary.")),
+			mcp.WithString("cursor", mcp.Description("Pagination cursor from a previous response's meta.nextCursor.")),
+			mcp.WithNumber("limit", mcp.Description("Max items per page (Postman API default if omitted).")),
 		),
 		wrap(func(ctx context.Context, req mcp.CallToolRequest) (json.RawMessage, error) {
-			return c.ListEnvironments(ctx, req.GetString("workspace", ""), req.GetString("include", "summary"))
+			return c.ListEnvironments(ctx,
+				req.GetString("workspace", ""),
+				req.GetString("include", "summary"),
+				req.GetString("cursor", ""),
+				req.GetInt("limit", 0),
+			)
 		}),
 	)
 
@@ -268,9 +288,16 @@ func registerTools(s *server.MCPServer, c *postman.Client) {
 			mcp.WithDescription("List monitors."),
 			mcp.WithString("workspace", mcp.Description("Filter by workspace id.")),
 			mcp.WithString("include", mcp.Description("summary (uid,name,owner,collectionUid,environmentUid) | full. Default: summary.")),
+			mcp.WithString("cursor", mcp.Description("Pagination cursor from a previous response's meta.nextCursor.")),
+			mcp.WithNumber("limit", mcp.Description("Max items per page (Postman API default if omitted).")),
 		),
 		wrap(func(ctx context.Context, req mcp.CallToolRequest) (json.RawMessage, error) {
-			return c.ListMonitors(ctx, req.GetString("workspace", ""), req.GetString("include", "summary"))
+			return c.ListMonitors(ctx,
+				req.GetString("workspace", ""),
+				req.GetString("include", "summary"),
+				req.GetString("cursor", ""),
+				req.GetInt("limit", 0),
+			)
 		}),
 	)
 
@@ -293,9 +320,16 @@ func registerTools(s *server.MCPServer, c *postman.Client) {
 			mcp.WithDescription("List mocks."),
 			mcp.WithString("workspace", mcp.Description("Filter by workspace id.")),
 			mcp.WithString("include", mcp.Description("summary (uid,name,owner,mockUrl,collection) | full. Default: summary.")),
+			mcp.WithString("cursor", mcp.Description("Pagination cursor from a previous response's meta.nextCursor.")),
+			mcp.WithNumber("limit", mcp.Description("Max items per page (Postman API default if omitted).")),
 		),
 		wrap(func(ctx context.Context, req mcp.CallToolRequest) (json.RawMessage, error) {
-			return c.ListMocks(ctx, req.GetString("workspace", ""), req.GetString("include", "summary"))
+			return c.ListMocks(ctx,
+				req.GetString("workspace", ""),
+				req.GetString("include", "summary"),
+				req.GetString("cursor", ""),
+				req.GetInt("limit", 0),
+			)
 		}),
 	)
 }

@@ -154,6 +154,22 @@ Trimming is done as a stream via [`buger/jsonparser`](https://github.com/buger/j
 — without a full `Unmarshal`/`Marshal` — so it stays cheap even on large
 collections.
 
+### Pagination
+
+All `list_*` tools accept optional `cursor` and `limit` parameters that map
+to Postman's cursor pagination. When the API returns a `meta.nextCursor`,
+it's preserved in the trimmed response — pass it back on the next call to
+fetch the following page.
+
+```jsonc
+// First page
+{ "tool": "postman_list_collections", "args": { "limit": 50 } }
+// → { "collections": [...], "meta": { "nextCursor": "abc..." } }
+
+// Next page
+{ "tool": "postman_list_collections", "args": { "limit": 50, "cursor": "abc..." } }
+```
+
 ---
 
 ## Client architecture
@@ -209,7 +225,7 @@ response by ~30–50% depending on length.
 | gzip | yes | not advertised |
 | in-memory GET cache (60 s) | **yes** | no |
 | singleflight on concurrent GETs | **yes** | no |
-| pagination / cursor | no | available on some tools |
+| pagination / cursor | **yes** (`cursor` + `limit`) | available on some tools |
 
 The Postman API itself has ~1.2 s RTT latency — that's the floor for both
 servers. But a repeated identical GET within 60 s is served from cache in
