@@ -1,4 +1,4 @@
-module mcp
+module github.com/VxVxN/postman-mcp
 
 go 1.25.5
 

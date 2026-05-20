@@ -1,0 +1,25 @@
+# Compiled binary (cross-platform names)
+/postman-mcp
+/postman-mcp.exe
+/postman-mcp-*
+/dist/
+
+# Go
+*.test
+*.out
+coverage.txt
+vendor/
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Local Claude Code config (may contain secrets)
+.claude/settings.local.json
+
+# Env files
+.env
+.env.local

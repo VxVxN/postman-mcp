@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"mcp/postman"
+	"github.com/VxVxN/postman-mcp/postman"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
